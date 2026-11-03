@@ -121,10 +121,12 @@ Markgo listens on `PORT` (default `3001`) on every interface and has no host set
 ```
 log.1mb.dev {
     reverse_proxy 127.0.0.1:3001
-    header { … HSTS, X-Content-Type-Options, etc. … }
     encode gzip zstd
+    log { output stderr }
 }
 ```
+
+There is no `header` block on purpose: markgo emits CSP, HSTS, and the other security headers itself (v3.16.0+). If an edge proxy in front of Caddy sets its own CSP, set `CSP_DISABLE=true` in `.env`.
 
 markgo auto-trusts loopback for rate-limit keying (v3.22.5+), so this same-host Caddy → `127.0.0.1` topology keys on the real client with no extra config — leave `TRUSTED_PROXIES` unset. Set it only for an off-host proxy (a separate proxy machine, or Cloudflare → Caddy): list the full proxy chain, else the limiter collapses every visitor onto that proxy's IP and the per-client limits go global. markgo logs the keying posture at boot (`trusted_proxies_source=loopback-default|explicit`).
 
