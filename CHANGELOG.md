@@ -35,6 +35,7 @@ Deploy and configuration changes for this deployment of markgo. Format based on 
 - 2026-07-03 (v3.30.1 engine bump): `v3.30.1` shipped. Tap-target completion on authed surfaces, request body limits on compose and AMA, error-disclosure hardening, compose preview sanitization. No config changes.
 - 2026-08-07 (v3.31.0 engine bump): `v3.31.0` shipped. Closes an unauthenticated read of `/admin/stats` and `/admin/metrics`: soft auth branched on `Accept: application/json`, so `*/*` reached the handler and disclosed `environment` and `go_version`. `verify-deploy.sh` now asserts both refuse an anonymous caller. Built on Go 1.26.5 (GO-2026-5856). No `.env` changes.
 - 2026-10-24 (v3.31.1 engine bump): `v3.31.1` shipped, built on Go 1.27.3. Clears GO-2026-6809 (`crypto/x509`, reachable through SMTP STARTTLS) and the `golang.org/x/net` HTTP/2 advisories that v3.31.0 carried. markgo's go.mod no longer pins a toolchain, so the Makefile now does (`GO_TOOLCHAIN`); the first local build had picked up Go 1.27.1. Deployed binary sha256 matches the local build; `verify-deploy.sh` clean.
+- 2026-11-14 (toolchain bump): `v3.31.1` rebuilt on Go 1.27.4. Clears GO-2026-6859 (`net/http`).
 
 ### Added
 

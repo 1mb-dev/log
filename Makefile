@@ -39,7 +39,7 @@ MARKGO_REF   ?= v3.31.1
 MARKGO_SRC   ?= ../markgo
 GOOS         ?= linux
 GOARCH       ?= amd64
-GO_TOOLCHAIN ?= go1.27.3
+GO_TOOLCHAIN ?= go1.27.4
 BUILD_DIR    := build
 BINARY       := $(BUILD_DIR)/markgo
 
