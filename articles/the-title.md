@@ -13,7 +13,7 @@ type: thought
 
 "What's your title?"
 
-The one staring at logs at 2am.
+The one staring at a log that ends too early.
 The one who wrote the docs no one reads.
 The one who deployed and prayed.
 
