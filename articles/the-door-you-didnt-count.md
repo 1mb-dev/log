@@ -10,7 +10,7 @@ tags:
 categories:
   - Essays
 draft: false
-banner: /static/img/banners/the-security-hat.png
+banner: /static/img/banners/the-door-you-didnt-count.png
 ---
 
 The admin page was a status view for one person. The one who already had the password. It was there because the logs were somewhere else and the deploy was new.
