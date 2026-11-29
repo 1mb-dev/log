@@ -1,7 +1,7 @@
 ---
 title: The Door You Didn't Count
 description: "You know one version of the system. A stranger meets the other. A door added for one user is one the builder never sees from outside."
-date: "2026-11-30T00:00:00+05:30"
+date: "2026-11-30T00:00:00Z"
 tags:
   - solo
   - craft
