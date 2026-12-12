@@ -16,7 +16,7 @@ git clone https://github.com/yourname/your-blog.git && cd your-blog
 make fetch-markgo GOOS=linux GOARCH=amd64
 
 # Customise
-cp .env.example .env                  # edit BASE_URL, BLOG_*, ADMIN_*, CORS
+cp .env.example .env                  # edit BASE_URL, BLOG_*, ADMIN_*
 $EDITOR articles/                     # replace with your own writing
 $EDITOR static/                       # swap or remove the overrides
 

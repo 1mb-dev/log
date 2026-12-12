@@ -40,7 +40,7 @@ Verify propagation before continuing:
 dig +short your.domain.example
 ```
 
-The reference deploy uses `log.1mb.dev` (one A record to a single DigitalOcean droplet). Caddy needs ports 80 and 443 reachable from the public internet for the Let's Encrypt HTTP-01 challenge. Markgo's `PORT` has to stay closed: it listens on every interface, so an open port serves plain HTTP past Caddy. Set the firewall before the first deploy. With `ufw`:
+The reference deploy uses `log.1mb.dev` (one A record to a single DigitalOcean droplet). Caddy needs ports 80 and 443 reachable from the public internet for the Let's Encrypt HTTP-01 challenge. Markgo's `PORT` stays closed: `BIND_ADDRESS=127.0.0.1` holds it to loopback, and the firewall is the second layer (markgo before v3.32.0 ignores `BIND_ADDRESS` and listens on every interface). Set the firewall before the first deploy. With `ufw`:
 
 ```sh
 sudo ufw default deny incoming
@@ -77,10 +77,10 @@ Required edits:
 - `BASE_URL=https://your.domain.example` — drives canonical links, RSS, OG cards.
 - `BLOG_TITLE`, `BLOG_TAGLINE`, `BLOG_DESCRIPTION`, `BLOG_AUTHOR`, `BLOG_AUTHOR_EMAIL` — feed into HTML/feed metadata. Empty values leak placeholder text into rendered pages.
 - `ADMIN_USERNAME` and `ADMIN_PASSWORD` — gate `/compose` (publishing) and `/admin/ama` (moderation). Without them, neither AMA submissions nor compose are wired up at all. Generate the password with `openssl rand -base64 32` and stash it in a password manager.
-- `CORS_ALLOWED_ORIGINS=https://your.domain.example` — wildcards are a footgun in production.
 
 Leave these as-is unless you have a reason:
 
+- `BIND_ADDRESS=127.0.0.1`: markgo listens on loopback only, behind a same-host Caddy. A remote or container reverse proxy needs the host's interface address.
 - `STATIC_PATH=` (empty) — markgo's static handler is **overlay mode** (since v3.10.2): setting `STATIC_PATH=./static` serves your override files first, falls back to markgo's embedded defaults for everything else. No mirror needed. Leave empty if you have no overrides; set to `./static` once you drop favicons, OG images, fonts, or theme CSS into `./static/`.
 - `FONT_PRELOAD_URL` (markgo v3.24.1+) — the body font preloaded in `<head>`, defaulting to embedded Inter. If you overlay `css/fonts.css` to swap the body font, repoint this at your face (the `@font-face` src) so the preload follows the swap — otherwise every page preloads a font it never renders. Empty disables it; markgo warns at startup if it doesn't resolve.
 - `EMAIL_HOST=` (empty) — disables the contact form. AMA doesn't use SMTP; submissions land in markgo's moderation queue on disk.
@@ -116,7 +116,7 @@ Re-running `make deploy` is safe and idempotent: rsync only ships what changed, 
 
 ## 5. Caddy
 
-Markgo listens on `PORT` (default `3001`) on every interface and has no host setting, so the firewall from step 2 is what keeps it private. Caddy fronts it for TLS, HTTP/2, and compression. The reference vhost is at `deploy/Caddyfile.example`:
+Markgo listens on `PORT` (default `3001`) at `BIND_ADDRESS` (`127.0.0.1` in the reference), with the firewall from step 2 as the second layer. Caddy fronts it for TLS, HTTP/2, and compression. The reference vhost is at `deploy/Caddyfile.example`:
 
 ```
 log.1mb.dev {
@@ -274,7 +274,7 @@ Idempotent: rsyncs `articles/` from the VPS into your local clone (additive — 
 If you forked this repo to deploy your own blog:
 
 - [ ] Replace the contents of `articles/` with your own writing.
-- [ ] Edit `.env`: `BASE_URL`, `BLOG_*`, `ABOUT_*`, `ADMIN_*`, `CORS_ALLOWED_ORIGINS`.
+- [ ] Edit `.env`: `BASE_URL`, `BLOG_*`, `ABOUT_*`, `ADMIN_*`.
 - [ ] Decide on `STATIC_PATH`: leave empty if you have no static overrides; set to `./static` once you drop favicons, OG image, fonts, or theme CSS into `./static/`. Overlay mode falls back to markgo's embedded defaults for everything you didn't replace.
 - [ ] Edit `deploy/log.service.example` if you want to ship `User=` other than `markgo` directly (or just override `DEPLOY_USER` on the `make deploy` command line).
 - [ ] Edit `deploy/Caddyfile.example` with your domain.
