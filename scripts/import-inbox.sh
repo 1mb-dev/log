@@ -244,17 +244,9 @@ process_entry() {
     dash_line=$(awk '/—/{print NR; exit}' "$md_file")
     [[ -z "$dash_line" ]] || fail "$slug" "em-dash on line $dash_line. Use ':', ',', '.' or parentheses instead."
 
-    # A line that is only an HTML tag, outside a code fence, is stray markup. A
-    # fence closes only on its own character at its opening length or longer.
-    # Indented code is not exempt: an indented tag in a list item is still HTML.
+    # A line that is only an HTML tag, outside a code fence, is stray markup.
     local tag_line
-    tag_line=$(awk '
-        match($0, /^[[:space:]]*(```+|~~~+)/) {
-            f = substr($0, RSTART, RLENGTH); sub(/^[[:space:]]+/, "", f)
-            if (!fc) { fc = substr(f, 1, 1); fn = length(f); next }
-            if (substr(f, 1, 1) == fc && length(f) >= fn && substr($0, RSTART + RLENGTH) ~ /^[[:space:]]*$/) { fc = ""; next }
-        }
-        !fc && /^[[:space:]]*<\/?[A-Za-z][A-Za-z0-9_:-]*([[:space:]][^>]*)?\/?>[[:space:]]*$/ { print NR; exit }' "$md_file")
+    tag_line=$(awk -f scripts/tag-gate.awk "$md_file")
     [[ -z "$tag_line" ]] || fail "$slug" "bare HTML tag on line $tag_line. Remove it or put it in a code fence."
 
     # Description gate: a present description must summarize the post, not echo

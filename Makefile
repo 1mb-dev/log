@@ -54,12 +54,13 @@ SERVICE_NAME ?= log
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-lint: ## Shellcheck the scripts/ helpers
+lint: ## Shellcheck the scripts/ helpers and test the import tag gate
 	@command -v shellcheck >/dev/null 2>&1 || { \
 		echo "shellcheck not found -- install it (brew install shellcheck) or skip: this is a local gate, not CI"; \
 		exit 1; \
 	}
 	shellcheck scripts/*.sh
+	scripts/test-import-gate.sh
 
 fetch-markgo: ## Build the markgo binary for $(GOOS)/$(GOARCH)
 	@mkdir -p $(BUILD_DIR)
