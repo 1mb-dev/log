@@ -244,6 +244,12 @@ process_entry() {
     dash_line=$(awk '/—/{print NR; exit}' "$md_file")
     [[ -z "$dash_line" ]] || fail "$slug" "em-dash on line $dash_line. Use ':', ',', '.' or parentheses instead."
 
+    # A line that is only an HTML tag, outside a code fence, is stray markup.
+    local tag_line
+    tag_line=$(awk '/^[[:space:]]*(```|~~~)/ { fence = !fence; next }
+        !fence && /^[[:space:]]*<\/?[A-Za-z_:-]+( [^>]*)?\/?>[[:space:]]*$/ { print NR; exit }' "$md_file")
+    [[ -z "$tag_line" ]] || fail "$slug" "bare HTML tag on line $tag_line. Remove it or put it in a code fence."
+
     # Description gate: a present description must summarize the post, not echo
     # it back. On essays it renders as the visible dek above the body; on every
     # type it drives meta/OG/RSS/search. Repeating line one is the
