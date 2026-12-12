@@ -35,5 +35,3 @@ The skill isn't having an answer. It's knowing which projects owe one.
 Some things are built to earn.
 Most things are built to learn.
 The trouble starts when you can't tell which one you're holding.
-</content>
-</invoke>
