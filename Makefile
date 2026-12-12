@@ -35,7 +35,7 @@
 # pin to any tag or commit and inspect the build line. A curl-based fetch of
 # the published artifacts is a future simplification.
 
-MARKGO_REF   ?= v3.31.1
+MARKGO_REF   ?= v3.32.0
 MARKGO_SRC   ?= ../markgo
 GOOS         ?= linux
 GOARCH       ?= amd64
