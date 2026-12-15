@@ -1,4 +1,5 @@
 ---
+title: The Typing Was Never the Teacher
 asker: nomadcode
 author: 1mb.dev
 date: "2026-12-15T10:56:00Z"

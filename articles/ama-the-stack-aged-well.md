@@ -1,4 +1,5 @@
 ---
+title: The Stack Aged Well
 asker: Hemant
 author: 1mb.dev
 date: "2026-06-03T05:02:00Z"
