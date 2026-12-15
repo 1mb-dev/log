@@ -43,10 +43,13 @@
 #   scripts/ama.sh list
 #       List pending AMA drafts on the VPS: question, asker, slug, file.
 #
-#   scripts/ama.sh build --from <draft-slug> --slug <new-slug> --answer <file>
-#       Pull the draft, write articles/<new-slug>.md: question in frontmatter,
-#       answer in the body (markgo v3.20.0 format), draft:false, asker_email
-#       stripped, slug replaced. --from is optional when exactly one AMA pends.
+#   scripts/ama.sh build --from <draft-slug> --slug <new-slug> --title <short-title> --answer <file>
+#       Pull the draft, write articles/<new-slug>.md: title and question in
+#       frontmatter, answer in the body (markgo v3.20.0 format), draft:false,
+#       asker_email stripped, slug replaced. --from is optional when exactly one
+#       AMA pends. --title is required; it is the short metadata title (same
+#       pattern as thoughts), shown in the breadcrumb, page title, feeds and
+#       search, while the page H1 and feed card keep the full question.
 #
 #   scripts/ama.sh clean-draft --from <draft-slug>
 #       Remove the stale draft on the VPS (guarded: must be type:ama +
@@ -89,10 +92,10 @@ extract_question() {
     ' <<< "$1"
 }
 
-# Emit `question: <value>` as valid YAML — plain when safe (matching markgo's own
+# Emit `<key>: <value>` as valid YAML — plain when safe (matching markgo's own
 # yaml.v3 output), double-quoted when the value would otherwise mis-parse.
-emit_question() {
-    local s="$1" first="${1:0:1}" q quote=0
+emit_scalar() {
+    local key="$1" s="$2" first="${2:0:1}" q quote=0
     [[ -z "$s" ]] && quote=1
     [[ "$s" == *$'\n'* ]] && quote=1
     # Leading OR trailing whitespace. Not SC2055's always-true pattern: the two
@@ -103,9 +106,9 @@ emit_question() {
     case "$first" in '!'|'&'|'*'|'?'|'|'|'>'|'%'|'@'|'`'|'"'|"'"|'#'|','|'['|']'|'{'|'}'|':'|'-'|' ') quote=1 ;; esac
     if (( quote )); then
         q=${s//\\/\\\\}; q=${q//\"/\\\"}; q=${q//$'\n'/\\n}
-        printf 'question: "%s"\n' "$q"
+        printf '%s: "%s"\n' "$key" "$q"
     else
-        printf 'question: %s\n' "$s"
+        printf '%s: %s\n' "$key" "$s"
     fi
 }
 
@@ -157,16 +160,18 @@ resolve_from() {
 }
 
 cmd_build() {
-    local from="" new_slug="" answer_file=""
+    local from="" new_slug="" new_title="" answer_file=""
     while (( $# )); do
         case "$1" in
             --from)   from="$2"; shift 2 ;;
             --slug)   new_slug="$2"; shift 2 ;;
+            --title)  new_title="$2"; shift 2 ;;
             --answer) answer_file="$2"; shift 2 ;;
             *) fail "unknown build arg: $1" ;;
         esac
     done
     [[ -n "$new_slug" ]]    || fail "build needs --slug <new-slug>"
+    [[ -n "$new_title" ]]   || fail "build needs --title <short-title>"
     [[ -n "$answer_file" ]] || fail "build needs --answer <file>"
     [[ -f "$answer_file" ]] || fail "answer file not found: $answer_file"
     [[ -s "$answer_file" ]] || fail "answer file is empty: $answer_file"
@@ -187,11 +192,12 @@ cmd_build() {
 
     {
         echo "---"
+        emit_scalar title "$new_title"
         [[ -n "$asker" ]]  && echo "asker: $asker"
         [[ -n "$author" ]] && echo "author: $author"
         [[ -n "$date" ]]   && echo "date: $date"
         echo "draft: false"
-        emit_question "$question"
+        emit_scalar question "$question"
         echo "slug: $new_slug"
         echo "type: ama"
         echo "---"
@@ -199,7 +205,7 @@ cmd_build() {
         cat "$answer_file"
     } > "$out"
 
-    echo "wrote $out (asker=${asker:-none}, asker_email dropped)"
+    echo "wrote $out (title=$new_title, asker=${asker:-none}, asker_email dropped)"
     echo ""
     echo "Next (operator):"
     echo "  \$EDITOR $out                      # final read"
