@@ -61,6 +61,13 @@ fx 0 "no templates, optional"         --optional --src "$T/no-templates" "$T/los
 fx 2 "no source, strict"              --src "$T/absent" "$T/losing.css"
 fx 0 "no source, optional"            --optional --src "$T/absent" "$T/losing.css"
 fx 2 "theme file missing"             --src "$T/normal" "$T/absent.css"
+fx 2 "<style> in a page head block"   --src "$T/head-block-style" "$T/clean.css"
+fx 2 "link in a page head block"      --src "$T/head-block-link" "$T/clean.css"
+fx 2 "<style> after </head>"          --src "$T/body-style" "$T/clean.css"
+fx 1 "other template, no CSS"         --src "$T/other-template" "$T/losing.css"
+got=0
+THEMES_DIR="$T/no-templates" scripts/check-theme-overrides.sh --src "$T/normal" >/dev/null 2>&1 || got=$?
+if [[ "$got" != 0 ]]; then echo "FAIL no theme overlay: want exit 0, got $got"; fails=$((fails + 1)); fi
 
 # Real markgo cases, when a markgo source with base.html is present: the source
 # is picked as make passes it (MARKGO_SRC), else ../markgo, else build/markgo-src.

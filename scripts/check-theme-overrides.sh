@@ -8,7 +8,9 @@
 # The check reads base.html fail-closed: one theme link, then up to </head>
 # every line that mentions css, a stylesheet, <link or <style must be exactly
 #   <link rel="stylesheet" href="/static/css/NAME.css">
-# Any other form exits 2 rather than being guessed at. Known limits: exact
+# After </head>, and in every other template (the per-page head blocks among
+# them), nothing may load CSS. Any other form exits 2 rather than being
+# guessed at. Known limits: exact
 # selector matches only (a different selector of equal specificity is not
 # caught), and shorthand against longhand (theme margin-top, later margin) is
 # not caught.
@@ -17,6 +19,8 @@
 # Default source: $MARKGO_SRC, else ../markgo, else build/markgo-src, the order
 # `make build` uses. --optional: with no source dir or no base.html in it,
 # print SKIP and pass (a fresh clone lints clean; deploy runs without it).
+# Default themes: every .css in $THEMES_DIR (static/css/themes); none there
+# means nothing to check, so a fork without a theme overlay passes.
 # Exit 0 clean, 1 a theme rule loses, 2 the check cannot run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -46,7 +50,15 @@ if [[ -z "$src" || ! -f "$base" ]]; then
 fi
 
 themes=("$@")
-if (( ${#themes[@]} == 0 )); then themes=(static/css/themes/*.css); fi
+if (( ${#themes[@]} == 0 )); then
+    shopt -s nullglob
+    themes=("${THEMES_DIR:-static/css/themes}"/*.css)
+    shopt -u nullglob
+    if (( ${#themes[@]} == 0 )); then
+        echo "ok theme overrides: no theme in ${THEMES_DIR:-static/css/themes}, nothing to check"
+        exit 0
+    fi
+fi
 for t in "${themes[@]}"; do
     [[ -r "$t" ]] || { echo "theme overrides: theme file $t not readable" >&2; exit 2; }
 done
@@ -56,7 +68,13 @@ done
 if ! sheets=$(LC_ALL=C awk '
     /\/static\/css\/themes\// { themes++; if (themes == 1) { seen = 1; next } }
     !seen { next }
-    /<\/head>/ { closed = 1; exit }
+    /<\/head>/ { closed = 1; next }
+    closed && tolower($0) ~ /<style|stylesheet|\.css|as="style"/ {
+        printf "line %d loads CSS after </head>\n", NR
+        bad = 1
+        exit
+    }
+    closed { next }
     tolower($0) ~ /css|stylesheet|<link|<style/ {
         line = $0
         sub(/^[ \t]+/, "", line); sub(/[ \t\r]+$/, "", line)
@@ -78,6 +96,20 @@ if ! sheets=$(LC_ALL=C awk '
     }
 ' "$base"); then
     echo "theme overrides: $base: ${sheets##*$'\n'}; markgo's head changed, update this check" >&2
+    exit 2
+fi
+
+# The other templates, the per-page head blocks base.html pulls in after the
+# theme among them, must load no CSS of their own.
+others=()
+while IFS= read -r f; do
+    [[ "$f" == "$base" ]] || others+=("$f")
+done < <(find "$src/web/templates" -type f -name '*.html' | sort)
+if (( ${#others[@]} > 0 )) && ! hit=$(LC_ALL=C awk '
+    tolower($0) ~ /<style|stylesheet|\.css|as="style"/ { printf "%s:%d", FILENAME, FNR; found = 1; exit }
+    END { if (found) exit 3 }
+' "${others[@]}"); then
+    echo "theme overrides: $hit loads CSS outside base.html's head; markgo's templates changed, update this check" >&2
     exit 2
 fi
 

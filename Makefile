@@ -117,8 +117,10 @@ confirm-env: ## Pre-flight: surface local .env state, prompt to proceed
 	 read ans; \
 	 case "$$ans" in [yY]|[yY][eE][sS]) ;; *) echo "    aborted"; exit 1 ;; esac
 
-deploy: confirm-env build check-theme ## Deploy to DOMAIN: push binary + content + .env, install unit, restart, verify
+deploy: confirm-env build ## Deploy to DOMAIN: push binary + content + .env, install unit, restart, verify
 	@test -n "$(DOMAIN)" || { echo "usage: make deploy DOMAIN=your.domain.example"; exit 1; }
+	@# In the recipe, not a prerequisite: under -j it must not read the source fetch-markgo re-clones.
+	@$(MAKE) --no-print-directory check-theme
 	@echo "==> deploy: $(SSH_TARGET):$(DEPLOY_PATH) (user=$(DEPLOY_USER), service=$(SERVICE_NAME))"
 	@mkdir -p $(BUILD_DIR)
 	@sed -e 's|/opt/log.1mb.dev|$(DEPLOY_PATH)|g' \
