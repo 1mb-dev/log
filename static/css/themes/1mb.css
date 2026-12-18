@@ -65,14 +65,15 @@
    characters a line of body text in Space Mono at desktop widths. A
    max-width binds only above its own size, so narrow screens are unchanged.
    Unconditional :root: the block above matches dark only. markgo's
-   pages.css hard-codes 42rem on .pages-list, so it follows the variable here.
+   pages.css hard-codes 42rem on .pages-list and loads after this theme,
+   so the override needs the extra specificity of `body`.
    ========================================================================== */
 
 :root {
     --max-content-width: 48rem;
 }
 
-.pages-list {
+body .pages-list {
     max-width: var(--max-content-width);
 }
 
