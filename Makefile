@@ -4,6 +4,7 @@
 #   help          Show this message.
 #   fetch-markgo  Build the markgo binary into ./build/markgo.
 #   build         Verify the deploy bundle is ready.
+#   check-theme   Check theme rules against the markgo sheets that load after them.
 #   deploy        Push to a VPS, install systemd unit, restart, smoke-test.
 #   verify        Run scripts/verify-deploy.sh against DOMAIN.
 #   clean         Remove build artifacts.
@@ -49,7 +50,7 @@ DEPLOY_USER  ?= loguser
 DEPLOY_PATH  ?= /opt/$(DOMAIN)
 SERVICE_NAME ?= log
 
-.PHONY: help lint fetch-markgo build deploy verify clean pull-from-vps confirm-env
+.PHONY: help lint fetch-markgo build check-theme deploy verify clean pull-from-vps confirm-env
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -100,6 +101,9 @@ build: fetch-markgo ## Verify the deploy bundle is ready
 	@ls articles/*.md >/dev/null 2>&1 || echo "warn: articles/ is empty -- replace _example.md before deploy"
 	@echo "==> Ready: $(BINARY) (stamped $(MARKGO_REF)) + articles/ + static/"
 
+check-theme: ## Check theme rules against the markgo sheets that load after them (source the build used)
+	@scripts/check-theme-overrides.sh --src "$$(if [ -d "$(MARKGO_SRC)" ]; then echo "$(MARKGO_SRC)"; else echo "$(BUILD_DIR)/markgo-src"; fi)"
+
 confirm-env: ## Pre-flight: surface local .env state, prompt to proceed
 	@test -f .env || { echo "missing .env -- cp .env.example .env, fill in values, then retry"; exit 1; }
 	@echo "==> Pre-flight: local .env is mirrored to prod (overwrites $(SSH_TARGET):$(DEPLOY_PATH)/.env)"
@@ -111,7 +115,7 @@ confirm-env: ## Pre-flight: surface local .env state, prompt to proceed
 	 read ans; \
 	 case "$$ans" in [yY]|[yY][eE][sS]) ;; *) echo "    aborted"; exit 1 ;; esac
 
-deploy: confirm-env build ## Deploy to DOMAIN: push binary + content + .env, install unit, restart, verify
+deploy: confirm-env build check-theme ## Deploy to DOMAIN: push binary + content + .env, install unit, restart, verify
 	@test -n "$(DOMAIN)" || { echo "usage: make deploy DOMAIN=your.domain.example"; exit 1; }
 	@echo "==> deploy: $(SSH_TARGET):$(DEPLOY_PATH) (user=$(DEPLOY_USER), service=$(SERVICE_NAME))"
 	@mkdir -p $(BUILD_DIR)
