@@ -1,6 +1,6 @@
 ---
-title: Recognition
-description: "For the ones building in the margins of the day. Solo, not alone."
+title: "No Team, Just a Terminal"
+description: "For the ones building in the margins of the day: nap time, client calls, midnight."
 date: "2026-03-13T10:00:00Z"
 tags:
   - community
@@ -9,6 +9,7 @@ categories:
   - Thoughts
 draft: false
 type: thought
+slug: recognition
 ---
 
 To the ones building during nap time.

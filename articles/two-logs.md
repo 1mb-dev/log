@@ -1,6 +1,6 @@
 ---
 title: Two Logs
-description: One builder keeps two commit logs. The public one is written to someone who has never shown up, and it shows.
+description: "Why public commit messages get full sentences, written for an imaginary reviewer who hasn't arrived yet and is strict anyway."
 date: "2026-11-14T10:00:00Z"
 tags:
   - solo

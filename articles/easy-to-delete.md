@@ -1,5 +1,5 @@
 ---
-title: Easy To Delete
+title: "Easy to Delete"
 description: A 2016 post on code built to be thrown away, and why it reads truer now than when it shipped.
 date: "2026-11-03T10:00:00Z"
 tags:

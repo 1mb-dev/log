@@ -1,6 +1,6 @@
 ---
-title: Gist
-description: "Describe an idea, walk away with a deploy-ready zero-stack spec."
+title: "Gist: An Idea In, a Spec Out"
+description: "Architecture questions answered, for a stack that costs $0 a month to run."
 date: "2026-04-19T10:00:00Z"
 tags:
   - zero-stack
@@ -10,6 +10,7 @@ categories:
 draft: false
 type: link
 link_url: https://gist.1mb.dev
+slug: gist
 ---
 
 Spec first. Stack later.

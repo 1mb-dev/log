@@ -1,6 +1,6 @@
 ---
-title: Permission
-description: "Approval builds safety. Shipping builds the things that exist."
+title: "Shipping Without Permission"
+description: "Comfortable waiting, scary shipping, and what each one builds."
 date: "2026-02-16T10:00:00Z"
 tags:
   - observations
@@ -9,6 +9,7 @@ categories:
   - Thoughts
 draft: false
 type: thought
+slug: permission
 ---
 
 Waiting for approval is comfortable.

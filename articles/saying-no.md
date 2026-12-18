@@ -1,6 +1,6 @@
 ---
 title: Saying No
-description: "The rejected list (features declined, integrations passed on) is most of the actual work."
+description: "Dark mode, AI-agent integrations, a Slack bot: three good ideas, none built, and the cost of owning anything added."
 date: "2026-04-28T10:00:00Z"
 tags:
   - philosophy

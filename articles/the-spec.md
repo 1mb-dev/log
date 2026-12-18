@@ -1,6 +1,6 @@
 ---
 title: The Spec
-description: "Wearing the PM hat solo: arguing with the only person who can override the spec."
+description: "The PM hat, worn solo: a markdown backlog and a feature midnight-you already started building."
 date: "2026-04-07T10:00:00Z"
 tags:
   - solo

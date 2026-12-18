@@ -1,6 +1,6 @@
 ---
 title: The Second Thing
-description: "The second project is the first one's rent: proof you can maintain, not just build."
+description: "A bug, four PRs and a feature request on the project already running. Most second projects die of that math."
 date: "2026-04-20T10:00:00Z"
 tags:
   - philosophy

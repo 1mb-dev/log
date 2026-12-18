@@ -1,6 +1,6 @@
 ---
-title: Inside A Team
-description: "The one-man-band stance has nothing to do with team size."
+title: "Inside a Team"
+description: "One-man-bands inside teams of 50, and how they work differently."
 date: "2026-01-12T10:00:00Z"
 tags:
   - mindset

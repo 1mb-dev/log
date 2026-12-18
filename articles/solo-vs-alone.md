@@ -1,5 +1,5 @@
 ---
-title: Solo Vs Alone
+title: "Solo vs. Alone"
 description: "Owning the outcome isn't the same as having no one there."
 date: "2026-03-18T10:00:00Z"
 tags:

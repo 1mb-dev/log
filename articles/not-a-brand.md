@@ -1,6 +1,6 @@
 ---
-title: Not A Brand
-description: "No courses, no coaching, no community tier. And why that's enough."
+title: "Not a Brand"
+description: "No courses, no coaching, no community tier, and what 1mb has instead."
 date: "2026-03-27T10:00:00Z"
 tags:
   - philosophy

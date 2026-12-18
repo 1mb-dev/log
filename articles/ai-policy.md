@@ -1,5 +1,5 @@
 ---
-title: AI Policy
+title: "AI Policy: The Repo's House Rules"
 description: "A generator for AI-use policy: pick a preset, tune, download."
 date: "2026-04-15T10:00:00Z"
 tags:
@@ -9,6 +9,7 @@ categories:
 draft: false
 type: link
 link_url: https://aipolicy.1mb.dev
+slug: ai-policy
 ---
 
 AI policy, generated.

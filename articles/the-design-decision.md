@@ -1,6 +1,6 @@
 ---
 title: The Design Decision
-description: "The gap between \"works\" and \"feels right\", and the designer hat nobody certified you to wear."
+description: "Corners, spacing, the word on a button: the calls no one files a ticket about, made solo by whoever wears the designer hat."
 date: "2026-04-24T10:00:00Z"
 tags:
   - craft

@@ -1,6 +1,6 @@
 ---
-title: Playbook
-description: Sketch, review, verify. A /command per step.
+title: "Playbook: Habits, Written Down"
+description: "Sketch, review, verify: a slash command for each step."
 date: "2026-04-26T10:00:00Z"
 tags:
   - craft
@@ -11,6 +11,7 @@ categories:
 draft: false
 type: link
 link_url: https://playbook.1mb.dev
+slug: playbook
 ---
 
 The discipline of shipping well.

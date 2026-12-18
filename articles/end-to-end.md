@@ -1,6 +1,6 @@
 ---
-title: End To End
-description: "The corporate phrase, translated: no handoffs, no blame, just outcomes."
+title: "End to End"
+description: "The corporate phrase, translated into who does what."
 date: "2026-01-09T10:00:00Z"
 tags:
   - definitions

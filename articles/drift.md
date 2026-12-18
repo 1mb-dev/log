@@ -1,6 +1,6 @@
 ---
-title: Drift
-description: "Always-on internet radio, picked by mood instead of genre."
+title: "Drift: Always-On Internet Radio"
+description: "Music picked by mood instead of genre."
 date: "2026-04-06T10:00:00Z"
 tags:
   - calm-design
@@ -9,6 +9,7 @@ categories:
 draft: false
 type: link
 link_url: https://drift.1mb.dev
+slug: drift
 ---
 
 Mood, not genre.

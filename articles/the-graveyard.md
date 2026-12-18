@@ -1,6 +1,6 @@
 ---
 title: The Graveyard
-description: "Every builder's folder of dead projects: not failures, but decisions."
+description: "Telling a slow build from an abandoned one, and why saying \"this one is done\" takes the same judgment as shipping."
 date: "2026-05-19T10:00:00Z"
 tags:
   - philosophy

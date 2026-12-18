@@ -1,6 +1,6 @@
 ---
-title: Run your own?
-description: One builder's log. Markdown in git, a Go binary, Caddy in front.
+title: "Run Your Own?"
+description: "A blog with no platform in the middle: your server, your domain, your upkeep."
 type: page
 date: 2026-05-17
 draft: false

@@ -1,6 +1,6 @@
 ---
 title: The Oncall
-description: "Ship fast, get paged at 3am: the engineer and the ops hat are the same person, six months apart."
+description: "The engineer who skipped the test and the one paged for it are the same person. The runbook is memory."
 date: "2026-05-10T10:00:00Z"
 tags:
   - craft

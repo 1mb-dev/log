@@ -1,6 +1,6 @@
 ---
-title: Scope
-description: "Scope creep is a clarity problem. Solo, you learn to say no yourself."
+title: "Scope Creep, Solo"
+description: "The list grows, and no one else is there to stop it."
 date: "2026-02-18T10:00:00Z"
 tags:
   - observations
@@ -9,6 +9,7 @@ categories:
   - Thoughts
 draft: false
 type: thought
+slug: scope
 ---
 
 Scope creep isn't a project management problem.

@@ -1,5 +1,5 @@
 ---
-title: Shipped Vs Perfect
+title: "Shipped vs. Perfect"
 description: "Why the imperfect version that's live beats the perfect one still in your head."
 date: "2026-01-20T10:00:00Z"
 tags:

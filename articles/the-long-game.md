@@ -1,6 +1,6 @@
 ---
 title: The Long Game
-description: A year of solo building is not a milestone. It is what happens when the builder keeps showing up.
+description: "Nobody marks the date. Twelve months of solo work, and the only evidence is the repos."
 date: "2026-06-17T10:00:00Z"
 tags:
   - philosophy

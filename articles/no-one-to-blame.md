@@ -1,6 +1,6 @@
 ---
-title: No One To Blame
-description: "Solo removes every excuse. What's left is uncomfortable and clear."
+title: "No One to Blame"
+description: "Solo, the blockers go away: no design to wait on, no backend to blame, no approval to chase."
 date: "2026-01-16T10:00:00Z"
 tags:
   - reality

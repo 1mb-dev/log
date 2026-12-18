@@ -1,6 +1,6 @@
 ---
 title: The Door You Didn't Count
-description: "You know one version of the system. A stranger meets the other. A door added for one user is one the builder never sees from outside."
+description: "A page that looked locked from a browser let a script walk in. Every check asks only what its builder thought of."
 date: "2026-11-30T00:00:00Z"
 tags:
   - solo

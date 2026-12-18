@@ -1,6 +1,6 @@
 ---
 title: Test Your Own Work
-description: "Breaking your own work before anyone else does: the half of shipping nobody teaches."
+description: "Empty input, an emoji, a refresh mid-save, a full disk. Solo, no one else will try them before a user does."
 date: "2026-04-17T10:00:00Z"
 tags:
   - craft

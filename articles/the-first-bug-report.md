@@ -1,6 +1,6 @@
 ---
 title: The First Bug Report
-description: A failing test is the machine checking its own work. The first bug report is the project meeting someone who never had the context that built it.
+description: "Often the code does exactly what it was built to do. What breaks is the belief that it was obvious."
 date: "2026-06-08T10:00:00Z"
 tags:
   - solo
