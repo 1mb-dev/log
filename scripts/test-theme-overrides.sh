@@ -28,20 +28,28 @@ rules '.a .b color'                  "whitespace collapsed"     '.a
 rules ':root --w'                    "custom property"          ':root { --w: 48rem }'
 rules '.a background'                "data url"                 ".a { background: url(\"data:image/svg+xml;charset=utf8,<svg xmlns='http://x'>\") }"
 
+# Driver cases: the source is picked the way check-theme-overrides.sh picks
+# it, passed explicitly, and the exit code must match exactly (2, "cannot
+# run", never counts as a loss).
 check() {
-    local want="$1" name="$2" css="$3" got
-    got=$(scripts/check-theme-overrides.sh <(printf '%s' "$css") >/dev/null 2>&1 && echo pass || echo fail)
+    local want="$1" name="$2" css="$3" got=0
+    scripts/check-theme-overrides.sh --src "$src" <(printf '%s' "$css") >/dev/null 2>&1 || got=$?
     if [[ "$got" != "$want" ]]; then
-        echo "FAIL $name: want ${want}, got ${got}"
+        echo "FAIL $name: want exit ${want}, got ${got}"
         fails=$((fails + 1))
     fi
 }
 
-if [[ -f build/markgo-src/web/templates/base.html || -f ../markgo/web/templates/base.html ]]; then
-    check fail "same selector as a later sheet" '.feed-filters { flex-wrap: nowrap }'
-    check pass "raised selector"                'body .feed-filters { flex-wrap: nowrap }'
-    check pass "property the later sheet leaves" '.feed-filters { overflow-x: auto }'
-    check pass "sheet before the theme"          '.container { padding: 0 }'
+src=""
+if [[ -n "${MARKGO_SRC:-}" ]]; then candidates=("$MARKGO_SRC"); else candidates=(../markgo build/markgo-src); fi
+for d in "${candidates[@]}"; do
+    if [[ -d "$d" ]]; then src="$d"; break; fi
+done
+if [[ -n "$src" ]]; then
+    check 1 "same selector as a later sheet"  '.feed-filters { flex-wrap: nowrap }'
+    check 0 "raised selector"                 'body .feed-filters { flex-wrap: nowrap }'
+    check 0 "property the later sheet leaves" '.feed-filters { overflow-x: auto }'
+    check 0 "sheet before the theme"          '.container { padding: 0 }'
 else
     echo "SKIP theme override cases: no markgo source"
 fi

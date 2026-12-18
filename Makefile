@@ -64,7 +64,7 @@ lint: ## Shellcheck the scripts/ helpers, test the import tag gate, check theme 
 	}
 	shellcheck scripts/*.sh
 	scripts/test-import-gate.sh
-	scripts/test-theme-overrides.sh
+	MARKGO_SRC="$(THEME_SRC)" scripts/test-theme-overrides.sh
 	scripts/check-theme-overrides.sh --optional --src "$(THEME_SRC)"
 
 fetch-markgo: ## Build the markgo binary for $(GOOS)/$(GOARCH)

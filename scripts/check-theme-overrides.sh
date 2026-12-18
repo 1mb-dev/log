@@ -28,34 +28,41 @@ if [[ -z "$src" ]]; then
         if [[ -d "$d" ]]; then src="$d"; break; fi
     done
 fi
-base="$src/web/templates/base.html"
-if [[ -z "$src" || ! -f "$base" ]]; then
+if [[ -z "$src" || ! -d "$src" ]]; then
     if (( optional )); then
         echo "SKIP theme overrides: no markgo source (make fetch-markgo clones it)"
         exit 0
     fi
-    echo "theme overrides: no markgo source at '${src}' (need web/templates/base.html)" >&2
+    echo "theme overrides: no markgo source at '${src}'" >&2
+    exit 2
+fi
+base="$src/web/templates/base.html"
+if [[ ! -f "$base" ]]; then
+    echo "theme overrides: $base not found; markgo's layout changed, update this check" >&2
     exit 2
 fi
 
 themes=("$@")
 if (( ${#themes[@]} == 0 )); then themes=(static/css/themes/*.css); fi
 
-if ! grep -q 'href="/static/css/themes/' "$base"; then
+if ! grep -q '/static/css/themes/' "$base"; then
     echo "theme overrides: no theme link in $base; the load order changed, update this check" >&2
     exit 2
 fi
 
-# Every stylesheet link after the theme link, as a file name. A link this
-# cannot read stops the check: skipping it would pass a theme it never compared.
-links=$(awk '/href="\/static\/css\/themes\//{seen=1; next} seen && /rel="stylesheet"/' "$base")
+# Every <link> tag after the theme link, newlines folded so a tag split across
+# lines is still one tag. A tag that names a .css file must be a plain
+# /static/css/ href (any quoting, any rel, a query allowed); one this cannot
+# read stops the check, since skipping it would pass a theme it never compared.
+links=$(tr '\n' ' ' < "$base" | sed 's|.*/static/css/themes/[^>]*>||' | grep -o '<link[^>]*>' || true)
+href_re="href=[\"']?/static/css/([A-Za-z0-9_./-]+\.css)(\?[^\"' >]*)?[\"' >]"
 later=()
-while IFS= read -r line; do
-    [[ -z "$line" ]] && continue
-    if [[ "$line" =~ href=\"/static/css/([A-Za-z0-9_./-]+\.css)(\?[^\"]*)?\" ]]; then
+while IFS= read -r tag; do
+    [[ "$tag" == *.css* ]] || continue
+    if [[ "$tag" =~ $href_re ]] && [[ "$tag" != *themes/* ]]; then
         name="${BASH_REMATCH[1]}"
     else
-        echo "theme overrides: cannot read the stylesheet link in $base: ${line#"${line%%[![:space:]]*}"}" >&2
+        echo "theme overrides: cannot read the stylesheet link in $base: $tag" >&2
         exit 2
     fi
     if [[ -f "static/css/$name" ]]; then later+=("static/css/$name")
