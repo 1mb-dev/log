@@ -28,9 +28,42 @@ rules '.a .b color'                  "whitespace collapsed"     '.a
 rules ':root --w'                    "custom property"          ':root { --w: 48rem }'
 rules '.a background'                "data url"                 ".a { background: url(\"data:image/svg+xml;charset=utf8,<svg xmlns='http://x'>\") }"
 
-# Driver cases: the source is picked the way check-theme-overrides.sh picks
-# it, passed explicitly, and the exit code must match exactly (2, "cannot
-# run", never counts as a loss).
+# Fixture cases: tracked markgo-shaped sources under scripts/testdata, one per
+# template form the check must refuse or read. The exit code must match
+# exactly: 0 clean, 1 a theme rule loses, 2 the check cannot run.
+fx() {
+    local want="$1" name="$2" got=0
+    shift 2
+    scripts/check-theme-overrides.sh "$@" >/dev/null 2>&1 || got=$?
+    if [[ "$got" != "$want" ]]; then
+        echo "FAIL $name: want exit ${want}, got ${got}"
+        fails=$((fails + 1))
+    fi
+}
+
+T=scripts/testdata/theme-overrides
+fx 1 "losing rule"                    --src "$T/normal" "$T/losing.css"
+fx 0 "raised, unset, earlier sheet"   --src "$T/normal" "$T/clean.css"
+fx 0 "theme loads last"               --src "$T/theme-last" "$T/losing.css"
+fx 1 "invalid byte after the sheets"  --src "$T/invalid-byte" "$T/losing.css"
+fx 2 "query string on a link"         --src "$T/query-string" "$T/losing.css"
+fx 2 "linked sheet missing"           --src "$T/missing-sheet" "$T/losing.css"
+fx 2 "asset helper href"              --src "$T/asset-helper" "$T/losing.css"
+fx 2 "two links on one line"          --src "$T/two-per-line" "$T/losing.css"
+fx 2 "rel single-quoted"              --src "$T/rel-single-quoted" "$T/losing.css"
+fx 2 "theme path mentioned later"     --src "$T/later-theme-mention" "$T/losing.css"
+fx 2 "templated href"                 --src "$T/templated-href" "$T/losing.css"
+fx 2 "tag split across lines"         --src "$T/split-tag" "$T/losing.css"
+fx 2 "no </head>"                     --src "$T/no-head-end" "$T/losing.css"
+fx 2 "two theme links"                --src "$T/two-theme-links" "$T/losing.css"
+fx 2 "no templates, strict"           --src "$T/no-templates" "$T/losing.css"
+fx 0 "no templates, optional"         --optional --src "$T/no-templates" "$T/losing.css"
+fx 2 "no source, strict"              --src "$T/absent" "$T/losing.css"
+fx 0 "no source, optional"            --optional --src "$T/absent" "$T/losing.css"
+fx 2 "theme file missing"             --src "$T/normal" "$T/absent.css"
+
+# Real markgo cases, when a markgo source with base.html is present: the source
+# is picked as make passes it (MARKGO_SRC), else ../markgo, else build/markgo-src.
 check() {
     local want="$1" name="$2" css="$3" got=0
     scripts/check-theme-overrides.sh --src "$src" <(printf '%s' "$css") >/dev/null 2>&1 || got=$?
@@ -43,15 +76,15 @@ check() {
 src=""
 if [[ -n "${MARKGO_SRC:-}" ]]; then candidates=("$MARKGO_SRC"); else candidates=(../markgo build/markgo-src); fi
 for d in "${candidates[@]}"; do
-    if [[ -d "$d" ]]; then src="$d"; break; fi
+    if [[ -f "$d/web/templates/base.html" ]]; then src="$d"; break; fi
 done
 if [[ -n "$src" ]]; then
-    check 1 "same selector as a later sheet"  '.feed-filters { flex-wrap: nowrap }'
-    check 0 "raised selector"                 'body .feed-filters { flex-wrap: nowrap }'
-    check 0 "property the later sheet leaves" '.feed-filters { overflow-x: auto }'
-    check 0 "sheet before the theme"          '.container { padding: 0 }'
+    check 1 "markgo: same selector as a later sheet"  '.feed-filters { flex-wrap: nowrap }'
+    check 0 "markgo: raised selector"                 'body .feed-filters { flex-wrap: nowrap }'
+    check 0 "markgo: property the later sheet leaves" '.feed-filters { overflow-x: auto }'
+    check 0 "markgo: sheet before the theme"          '.container { padding: 0 }'
 else
-    echo "SKIP theme override cases: no markgo source"
+    echo "SKIP real markgo cases: no markgo source with web/templates/base.html"
 fi
 
 if (( fails > 0 )); then

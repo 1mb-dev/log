@@ -3,14 +3,21 @@
 # loads after the theme. markgo links themes/<style>.css after main.css and
 # components.css but before the page sheets (web/templates/base.html), so a
 # theme rule with the same selector as a later sheet loses every property both
-# set. Exact selectors only: a different selector of equal specificity is not
-# caught. Run by `make lint` (with --optional) and `make deploy`.
+# set. Run by `make lint` (with --optional) and `make deploy`.
+#
+# The check reads base.html fail-closed: one theme link, then up to </head>
+# every line that mentions css, a stylesheet, <link or <style must be exactly
+#   <link rel="stylesheet" href="/static/css/NAME.css">
+# Any other form exits 2 rather than being guessed at. Known limits: exact
+# selector matches only (a different selector of equal specificity is not
+# caught), and shorthand against longhand (theme margin-top, later margin) is
+# not caught.
 #
 # Usage: scripts/check-theme-overrides.sh [--optional] [--src MARKGO_DIR] [theme.css ...]
 # Default source: $MARKGO_SRC, else ../markgo, else build/markgo-src, the order
-# `make build` uses. --optional: with no markgo source, print SKIP and pass, so
-# a fresh clone lints clean. Exit 1: a theme rule loses. Exit 2: the check
-# cannot run (no source, a link it cannot read, a linked sheet missing).
+# `make build` uses. --optional: with no source dir or no base.html in it,
+# print SKIP and pass (a fresh clone lints clean; deploy runs without it).
+# Exit 0 clean, 1 a theme rule loses, 2 the check cannot run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -28,50 +35,63 @@ if [[ -z "$src" ]]; then
         if [[ -d "$d" ]]; then src="$d"; break; fi
     done
 fi
-if [[ -z "$src" || ! -d "$src" ]]; then
+base="$src/web/templates/base.html"
+if [[ -z "$src" || ! -f "$base" ]]; then
     if (( optional )); then
-        echo "SKIP theme overrides: no markgo source (make fetch-markgo clones it)"
+        echo "SKIP theme overrides: no ${src:-markgo source}/web/templates/base.html (make deploy stops on this)"
         exit 0
     fi
-    echo "theme overrides: no markgo source at '${src}'" >&2
-    exit 2
-fi
-base="$src/web/templates/base.html"
-if [[ ! -f "$base" ]]; then
-    echo "theme overrides: $base not found; markgo's layout changed, update this check" >&2
+    echo "theme overrides: ${src:-no markgo source}: web/templates/base.html not found" >&2
     exit 2
 fi
 
 themes=("$@")
 if (( ${#themes[@]} == 0 )); then themes=(static/css/themes/*.css); fi
+for t in "${themes[@]}"; do
+    [[ -r "$t" ]] || { echo "theme overrides: theme file $t not readable" >&2; exit 2; }
+done
 
-if ! grep -q '/static/css/themes/' "$base"; then
-    echo "theme overrides: no theme link in $base; the load order changed, update this check" >&2
+# One awk pass over base.html: prints SHEET <name> for each later sheet, or a
+# reason and exits non-zero.
+if ! sheets=$(LC_ALL=C awk '
+    /\/static\/css\/themes\// { themes++; if (themes == 1) { seen = 1; next } }
+    !seen { next }
+    /<\/head>/ { closed = 1; exit }
+    tolower($0) ~ /css|stylesheet|<link|<style/ {
+        line = $0
+        sub(/^[ \t]+/, "", line); sub(/[ \t\r]+$/, "", line)
+        if (line ~ /^<link rel="stylesheet" href="\/static\/css\/[A-Za-z0-9_-]+\.css">$/) {
+            name = line
+            sub(/^<link rel="stylesheet" href="\/static\/css\//, "", name)
+            sub(/">$/, "", name)
+            print "SHEET " name
+        } else {
+            printf "line %d is not a plain stylesheet link: %s\n", NR, line
+            bad = 1
+            exit
+        }
+    }
+    END {
+        if (bad) exit 3
+        if (themes != 1) { printf "%d theme links (want 1)\n", themes; exit 3 }
+        if (!closed) { print "no </head> after the theme link"; exit 3 }
+    }
+' "$base"); then
+    echo "theme overrides: $base: ${sheets##*$'\n'}; markgo's head changed, update this check" >&2
     exit 2
 fi
 
-# Every <link> tag after the theme link, newlines folded so a tag split across
-# lines is still one tag. A tag that names a .css file must be a plain
-# /static/css/ href (any quoting, any rel, a query allowed); one this cannot
-# read stops the check, since skipping it would pass a theme it never compared.
-links=$(tr '\n' ' ' < "$base" | sed 's|.*/static/css/themes/[^>]*>||' | grep -o '<link[^>]*>' || true)
-href_re="href=[\"']?/static/css/([A-Za-z0-9_./-]+\.css)(\?[^\"' >]*)?[\"' >]"
 later=()
-while IFS= read -r tag; do
-    [[ "$tag" == *.css* ]] || continue
-    if [[ "$tag" =~ $href_re ]] && [[ "$tag" != *themes/* ]]; then
-        name="${BASH_REMATCH[1]}"
-    else
-        echo "theme overrides: cannot read the stylesheet link in $base: $tag" >&2
-        exit 2
-    fi
+while IFS= read -r entry; do
+    [[ -z "$entry" ]] && continue
+    name="${entry#SHEET }"
     if [[ -f "static/css/$name" ]]; then later+=("static/css/$name")
     elif [[ -f "$src/web/static/css/$name" ]]; then later+=("$src/web/static/css/$name")
     else
         echo "theme overrides: $base links $name, found in neither static/css nor $src/web/static/css" >&2
         exit 2
     fi
-done <<< "$links"
+done <<< "$sheets"
 
 ref=$(git -C "$src" describe --tags --always 2>/dev/null || echo "no git")
 if (( ${#later[@]} == 0 )); then
@@ -79,7 +99,14 @@ if (( ${#later[@]} == 0 )); then
     exit 0
 fi
 
-awk -F'\t' -v src="$src/" '
+later_rules=$(awk -f scripts/css-rules.awk "${later[@]}") || { echo "theme overrides: could not read the later sheets" >&2; exit 2; }
+theme_rules=$(awk -f scripts/css-rules.awk "${themes[@]}") || { echo "theme overrides: could not read the theme" >&2; exit 2; }
+if [[ -z "$later_rules" ]]; then
+    echo "theme overrides: the later sheets yielded no rules" >&2
+    exit 2
+fi
+
+if ! awk -F'\t' -v src="$src/" '
     FILENAME == ARGV[1] { k = $2 FS $3; if (!(k in by)) by[k] = $1; next }
     {
         k = $2 FS $3
@@ -91,8 +118,8 @@ awk -F'\t' -v src="$src/" '
         }
     }
     END { exit bad }
-' <(awk -f scripts/css-rules.awk "${later[@]}") <(awk -f scripts/css-rules.awk "${themes[@]}") || {
+' <(printf '%s\n' "$later_rules") <(printf '%s\n' "$theme_rules"); then
     echo "theme overrides: raise the selector (body .x) or drop the rule" >&2
     exit 1
-}
+fi
 echo "ok theme overrides (${#themes[@]} theme, ${#later[@]} later sheets, $src, $ref)"
