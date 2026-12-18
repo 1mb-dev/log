@@ -116,9 +116,11 @@ body .pages-list {
    description as a lede above the body. Dim to muted + italic so it reads as
    a standfirst, not a second copy of the opening line. Pairs with the
    convention that description summarizes the post — it never repeats line one.
+   markgo's article.css loads after this theme and sets the dek color, so the
+   selector carries `body` to win.
    ========================================================================== */
 
-.article-description {
+body .article-description {
     color: var(--color-text-muted);
     font-style: italic;
 }
@@ -129,14 +131,6 @@ body .pages-list {
    is secondary scan-affordance. Hover restores full opacity. Adjust the
    bracket boundaries if the corpus shape shifts.
    ========================================================================== */
-
-.tag-cloud-item {
-    transition: border-color var(--transition-fast),
-                background-color var(--transition-fast),
-                box-shadow var(--transition-fast),
-                transform var(--transition-fast),
-                opacity var(--transition-fast);
-}
 
 .tag-cloud-item[data-count="1"],
 .tag-cloud-item[data-count="2"] {
@@ -152,20 +146,4 @@ body .pages-list {
 .tag-cloud-item:hover,
 .tag-cloud-item:focus-visible {
     opacity: 1;
-}
-
-/* ==========================================================================
-   Feed filter row — single line, horizontally scrollable when it overflows.
-   v3.27.0 added flex-wrap so the pills wrap on narrow screens; for this
-   corpus the 5 pills in Space Mono fit most viewports, and a short
-   independent scroll row is better UX than a wrapped second line.
-   overflow-x: auto contains the scroll inside the nav — the page never
-   scrolls horizontally. Adjust to taste when forking.
-   ========================================================================== */
-
-.feed-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    min-width: 0; /* override flex container auto-minimum — prevent page scroll */
 }
