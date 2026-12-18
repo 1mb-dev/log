@@ -43,6 +43,8 @@ GOARCH       ?= amd64
 GO_TOOLCHAIN ?= go1.27.5
 BUILD_DIR    := build
 BINARY       := $(BUILD_DIR)/markgo
+# The markgo source fetch-markgo builds from; the theme check reads the same one.
+THEME_SRC     = $(if $(wildcard $(MARKGO_SRC)/.),$(MARKGO_SRC),$(BUILD_DIR)/markgo-src)
 
 DOMAIN       ?=
 SSH_TARGET   ?= root@$(DOMAIN)
@@ -63,7 +65,7 @@ lint: ## Shellcheck the scripts/ helpers, test the import tag gate, check theme 
 	shellcheck scripts/*.sh
 	scripts/test-import-gate.sh
 	scripts/test-theme-overrides.sh
-	scripts/check-theme-overrides.sh
+	scripts/check-theme-overrides.sh --optional --src "$(THEME_SRC)"
 
 fetch-markgo: ## Build the markgo binary for $(GOOS)/$(GOARCH)
 	@mkdir -p $(BUILD_DIR)
@@ -102,7 +104,7 @@ build: fetch-markgo ## Verify the deploy bundle is ready
 	@echo "==> Ready: $(BINARY) (stamped $(MARKGO_REF)) + articles/ + static/"
 
 check-theme: ## Check theme rules against the markgo sheets that load after them (source the build used)
-	@scripts/check-theme-overrides.sh --src "$$(if [ -d "$(MARKGO_SRC)" ]; then echo "$(MARKGO_SRC)"; else echo "$(BUILD_DIR)/markgo-src"; fi)"
+	@scripts/check-theme-overrides.sh --src "$(THEME_SRC)"
 
 confirm-env: ## Pre-flight: surface local .env state, prompt to proceed
 	@test -f .env || { echo "missing .env -- cp .env.example .env, fill in values, then retry"; exit 1; }
