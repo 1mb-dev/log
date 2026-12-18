@@ -60,6 +60,22 @@
         ui-monospace, monospace;
 }
 
+/* ==========================================================================
+   Content width. markgo's main.css sets 42rem; 48rem gives about 71
+   characters a line of body text in Space Mono at desktop widths. A
+   max-width binds only above its own size, so narrow screens are unchanged.
+   Unconditional :root: the block above matches dark only. markgo's
+   pages.css hard-codes 42rem on .pages-list, so it follows the variable here.
+   ========================================================================== */
+
+:root {
+    --max-content-width: 48rem;
+}
+
+.pages-list {
+    max-width: var(--max-content-width);
+}
+
 /* Manual light toggle — minimal support for forkers who prefer light. */
 [data-theme="light"] {
     --theme-text-primary: #1a1a1a;
